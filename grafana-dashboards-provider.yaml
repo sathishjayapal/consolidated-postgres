@@ -1,0 +1,14 @@
+# Tells the native Grafana on runs-server to load dashboard JSON files from a folder, so they
+# appear automatically (folder "Runs Server") with no manual import.
+# Install with: scripts/vm/install-grafana-dashboards.sh   (needs sudo on the VM)
+apiVersion: 1
+providers:
+  - name: runs-server
+    orgId: 1
+    folder: Runs Server
+    type: file
+    disableDeletion: true      # removing a file here never deletes the dashboard from Grafana
+    allowUiUpdates: true       # you can still edit in the UI (edits are overwritten if the file changes)
+    updateIntervalSeconds: 30  # new/changed JSON files are picked up within 30s, no restart
+    options:
+      path: /var/lib/grafana/dashboards
