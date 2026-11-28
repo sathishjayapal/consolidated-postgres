@@ -75,15 +75,7 @@ cd ~/IdeaProjects/sathishproject-config-server
 docker buildx build --platform linux/amd64 \
   -t travelhelper0h/sathishproject-config-server:latest --push .
 
-# ── Sathishlogger ──────────────────────────────────────────────────────────
-# Run `mvn install` (not just package) so eventstracker can find it as a dependency
-cd ~/IdeaProjects/sathishlogger
-mvn install -DskipTests -B
-docker buildx build --platform linux/amd64 \
-  -t travelhelper0h/sathishlogger:latest --push .
-
 # ── Eventstracker ──────────────────────────────────────────────────────────
-# sathishlogger must be installed first (local SNAPSHOT dependency)
 # mvnw needs chmod+x when cross-building — handled in Dockerfile
 cd ~/IdeaProjects/eventstracker
 ./mvnw package -DskipTests -B
@@ -128,9 +120,9 @@ docker buildx build --platform linux/amd64 \
 
 Startup order (enforced by `depends_on` + healthchecks):
 
-1. Each project's DB service (e.g. `eventstracker-db`, `dbcleaner-db`, `sathishlogger-db`) + `rabbitmq` start immediately
+1. Each project's DB service (e.g. `eventstracker-db`, `dbcleaner-db`) + `rabbitmq` start immediately
 2. `config-server` starts and waits to become healthy (~40 s)
-3. `eventstracker` and `sathishlogger` start only after config-server is healthy
+3. `eventstracker` starts only after config-server is healthy
 4. `dbcleaner` starts after `dbcleaner-db` is healthy; it also opens read pools to `runs-app-db`, `runs-ai-analyzer-db`
    and `eventstracker-db`, so enable those DB blocks in the PROJECT-DBS section (pass `runs-app`,
    `runs-ai-analyzer`, `eventstracker` to `vm-db-up.sh`). Until they're up it restarts automatically.
